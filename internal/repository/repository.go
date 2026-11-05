@@ -2,27 +2,60 @@ package repository
 
 import (
 	"data/internal/domain"
-	Bk "data/internal/domain"
 	"sync"
 )
 
 type Storage struct {
-	M  map[string]Bk.Bookmark
-	Mu sync.RWMutex
+	M         map[string]domain.Bookmark
+	Mu        sync.RWMutex
+	CurrentId int
 }
 
-func (s *Storage) Get(name string) (Bk.Bookmark, error) {
+func (s *Storage) Get(name string) (domain.Bookmark, error) {
 	s.Mu.RLock()
 	defer s.Mu.RUnlock()
 	val, ok := s.M[name]
 	if !ok {
-		return Bk.Bookmark{}, domain.ErrNotFound
+		return domain.Bookmark{}, domain.ErrNotFound
 	}
 	return val, nil
 }
 
-func (s *Storage) Create(object Bk.Bookmark) (string, error) {
-	if err := validateCreate(object); err != nil {
-		return "", err
+func (s *Storage) Create(object domain.Bookmark) (string, error) {
+	s.Mu.Lock()
+	s.CurrentId++
+	object.ID = s.CurrentId
+	s.M[object.Name] = object
+	s.Mu.Unlock()
+
+	return object.Name, nil
+}
+
+func (s *Storage) Update(object domain.Bookmark) error {
+	s.Mu.Lock()
+	s.M[object.Name] = object
+	s.Mu.Unlock()
+	return nil
+}
+
+func (s *Storage) Delete(name string) error {
+	s.Mu.Lock()
+	delete(s.M, name)
+	s.Mu.Unlock()
+
+	return nil
+}
+
+func (s *Storage) List(limit int) ([]domain.Bookmark, error) {
+	s.Mu.RLock()
+	res := make([]domain.Bookmark, 0, limit)
+
+	for _, val := range s.M {
+		if len(res) < limit {
+			res = append(res, val)
+		}
 	}
+	s.Mu.RUnlock()
+
+	return res, nil
 }

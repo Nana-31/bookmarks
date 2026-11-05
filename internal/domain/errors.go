@@ -9,4 +9,5 @@ var (
 	ErrInvalidScore = errors.New("оценка должна быть в пределах от 1 до 10 включительно")
 	ErrNotFound     = errors.New("такого элемента не существует")
 	ErrNameConflict = errors.New("элемент с таким именем уже существует")
+	ErrDecoder      = errors.New("ошибка при переводе запроса в структуру")
 )
