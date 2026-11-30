@@ -7,7 +7,7 @@ import (
 
 func (b *BookmarkUsecase) validateCreate(bk domain.Bookmark) error {
 	if _, err := b.repo.Get(bk.Name); err == nil {
-		return err
+		return domain.ErrNameConflict
 	}
 	if bk.Type == "" {
 		return domain.ErrEmptyType
