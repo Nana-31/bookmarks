@@ -1,11 +1,12 @@
 package usecase
 
 import (
+	"context"
 	"data/internal/domain"
 )
 
 type Storage interface {
-	Get(string) (domain.Bookmark, error)
+	Get(context.Context, string) (domain.Bookmark, error)
 	Create(domain.Bookmark) (string, error)
 	Update(domain.Bookmark) error
 	Delete(string) error
@@ -21,7 +22,7 @@ func NewBookmarkUsecase(r Storage) *BookmarkUsecase {
 }
 
 func (b *BookmarkUsecase) GetBookmark(name string) (domain.Bookmark, error) {
-	obj, err := b.repo.Get(name)
+	obj, err := b.repo.Get(context.Background(), name)
 	if err != nil {
 		return domain.Bookmark{}, err
 	}

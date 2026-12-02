@@ -1,14 +1,12 @@
 package usecase
 
 import (
+	"context"
 	"data/internal/domain"
 	"errors"
 )
 
-func (b *BookmarkUsecase) validateCreate(bk domain.Bookmark) error {
-	if _, err := b.repo.Get(bk.Name); err == nil {
-		return domain.ErrNameConflict
-	}
+func (b *BookmarkUsecase) validate(bk domain.Bookmark) error {
 	if bk.Type == "" {
 		return domain.ErrEmptyType
 	}
@@ -24,15 +22,22 @@ func (b *BookmarkUsecase) validateCreate(bk domain.Bookmark) error {
 	return nil
 }
 
+func (b *BookmarkUsecase) validateCreate(bk domain.Bookmark) error {
+	if _, err := b.repo.Get(context.Background(), bk.Name); err == nil {
+		return domain.ErrNameConflict
+	}
+	return b.validate(bk)
+}
+
 func (b *BookmarkUsecase) validateUpdate(bk domain.Bookmark) error {
-	if _, err := b.repo.Get(bk.Name); errors.Is(err, domain.ErrNotFound) {
+	if _, err := b.repo.Get(context.Background(), bk.Name); errors.Is(err, domain.ErrNotFound) {
 		return err
 	}
-	return b.validateCreate(bk)
+	return b.validate(bk)
 }
 
 func (b *BookmarkUsecase) validateDelete(name string) error {
-	if _, err := b.repo.Get(name); errors.Is(err, domain.ErrNotFound) {
+	if _, err := b.repo.Get(context.Background(), name); errors.Is(err, domain.ErrNotFound) {
 		return domain.ErrNotFound
 	}
 	return nil

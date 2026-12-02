@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"context"
 	"data/internal/domain"
 	"sync"
 )
@@ -11,7 +12,7 @@ type Storage struct {
 	CurrentId int
 }
 
-func (s *Storage) Get(name string) (domain.Bookmark, error) {
+func (s *Storage) Get(ctx context.Context, name string) (domain.Bookmark, error) {
 	s.Mu.RLock()
 	defer s.Mu.RUnlock()
 	val, ok := s.M[name]

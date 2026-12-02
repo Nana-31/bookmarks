@@ -1,6 +1,7 @@
 package usecase
 
 import (
+	"context"
 	"data/internal/domain"
 	"errors"
 	"testing"
@@ -14,7 +15,7 @@ type mockRepo struct {
 	listErr   error
 }
 
-func (m *mockRepo) Get(string) (domain.Bookmark, error) {
+func (m *mockRepo) Get(context.Context, string) (domain.Bookmark, error) {
 	return domain.Bookmark{}, m.getErr
 }
 
