@@ -7,10 +7,10 @@ import (
 
 type Storage interface {
 	Get(context.Context, string) (domain.Bookmark, error)
-	Create(domain.Bookmark) (string, error)
-	Update(domain.Bookmark) error
-	Delete(string) error
-	List(int) ([]domain.Bookmark, error)
+	Create(context.Context, domain.Bookmark) (string, error)
+	Update(context.Context, domain.Bookmark) error
+	Delete(context.Context, string) error
+	List(context.Context, int) ([]domain.Bookmark, error)
 }
 
 type BookmarkUsecase struct {
@@ -34,7 +34,7 @@ func (b *BookmarkUsecase) CreateBookmarks(bk domain.Bookmark) (string, error) {
 		return "", err
 	}
 
-	if _, err := b.repo.Create(bk); err != nil {
+	if _, err := b.repo.Create(context.Background(), bk); err != nil {
 		return "", err
 	}
 
@@ -46,7 +46,7 @@ func (b *BookmarkUsecase) UpdateBookmarks(bk domain.Bookmark) error {
 		return err
 	}
 
-	if err := b.repo.Update(bk); err != nil {
+	if err := b.repo.Update(context.Background(), bk); err != nil {
 		return err
 	}
 
@@ -58,7 +58,7 @@ func (b *BookmarkUsecase) DeleteBookmarks(name string) error {
 		return err
 	}
 
-	if err := b.repo.Delete(name); err != nil {
+	if err := b.repo.Delete(context.Background(), name); err != nil {
 		return err
 	}
 
@@ -67,7 +67,7 @@ func (b *BookmarkUsecase) DeleteBookmarks(name string) error {
 
 func (b *BookmarkUsecase) ListBookmarks(limit int) ([]domain.Bookmark, error) {
 	valideLimit := b.validateList(limit)
-	res, err := b.repo.List(valideLimit)
+	res, err := b.repo.List(context.Background(), valideLimit)
 	if err != nil {
 		return nil, err
 	}

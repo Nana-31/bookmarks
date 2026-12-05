@@ -19,19 +19,19 @@ func (m *mockRepo) Get(context.Context, string) (domain.Bookmark, error) {
 	return domain.Bookmark{}, m.getErr
 }
 
-func (m *mockRepo) Create(domain.Bookmark) (string, error) {
+func (m *mockRepo) Create(context.Context, domain.Bookmark) (string, error) {
 	return "", m.createErr
 }
 
-func (m *mockRepo) Update(domain.Bookmark) error {
+func (m *mockRepo) Update(context.Context, domain.Bookmark) error {
 	return m.updateErr
 }
 
-func (m *mockRepo) Delete(string) error {
+func (m *mockRepo) Delete(context.Context, string) error {
 	return m.deleteErr
 }
 
-func (m *mockRepo) List(int) ([]domain.Bookmark, error) {
+func (m *mockRepo) List(context.Context, int) ([]domain.Bookmark, error) {
 	return []domain.Bookmark{}, m.listErr
 }
 

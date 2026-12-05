@@ -22,7 +22,7 @@ func (s *Storage) Get(ctx context.Context, name string) (domain.Bookmark, error)
 	return val, nil
 }
 
-func (s *Storage) Create(object domain.Bookmark) (string, error) {
+func (s *Storage) Create(ctx context.Context, object domain.Bookmark) (string, error) {
 	s.Mu.Lock()
 	s.CurrentId++
 	object.ID = s.CurrentId
@@ -32,14 +32,14 @@ func (s *Storage) Create(object domain.Bookmark) (string, error) {
 	return object.Name, nil
 }
 
-func (s *Storage) Update(object domain.Bookmark) error {
+func (s *Storage) Update(ctx context.Context, object domain.Bookmark) error {
 	s.Mu.Lock()
 	s.M[object.Name] = object
 	s.Mu.Unlock()
 	return nil
 }
 
-func (s *Storage) Delete(name string) error {
+func (s *Storage) Delete(ctx context.Context, name string) error {
 	s.Mu.Lock()
 	delete(s.M, name)
 	s.Mu.Unlock()
@@ -47,7 +47,7 @@ func (s *Storage) Delete(name string) error {
 	return nil
 }
 
-func (s *Storage) List(limit int) ([]domain.Bookmark, error) {
+func (s *Storage) List(ctx context.Context, limit int) ([]domain.Bookmark, error) {
 	s.Mu.RLock()
 	res := make([]domain.Bookmark, 0, limit)
 
