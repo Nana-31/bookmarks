@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"data/internal/domain"
 	"data/internal/handler"
 	"data/internal/repository"
 	"data/internal/usecase"
@@ -12,12 +11,23 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func main() {
 	srv := &http.Server{Addr: ":8080"}
-	repo := repository.Storage{M: make(map[string]domain.Bookmark)}
-	u := usecase.NewBookmarkUsecase(&repo)
+
+	url := os.Getenv("URL_PATH")
+	pool, err := pgxpool.New(context.Background(), url)
+	if err != nil {
+		log.Fatalf("ошибка при создании пула соединений: %v", err)
+	}
+	if err := pool.Ping(context.Background()); err != nil {
+		log.Fatalf("ошибка при подключении к бд: %v", err)
+	}
+	repo := repository.NewPostgresStorage(pool)
+	u := usecase.NewBookmarkUsecase(repo)
 	h := handler.NewBookmarkHandler(u)
 
 	http.HandleFunc("GET /bookmarks/{name}", h.Get)
@@ -36,6 +46,7 @@ func main() {
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
 	<-stop
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer pool.Close()
 	defer cancel()
 	if err := srv.Shutdown(ctx); err != nil {
 		log.Fatalf("ошибка graceful shutdown: %s", err)

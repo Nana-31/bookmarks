@@ -16,6 +16,8 @@ services:
     build: .
     ports:
       - "8080:8080"
+    environment:
+      URL_PATH: postgres://user:4@db:5432/bookmarks-db
     depends_on:
       - db
 
