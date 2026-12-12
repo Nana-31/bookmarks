@@ -59,3 +59,25 @@ func TestCreateConflict(t *testing.T) {
 		t.Fatal("ошибка с конфликтом имен не найдена")
 	}
 }
+
+func TestGetNotFound(t *testing.T) {
+	m := mockRepo{getErr: domain.ErrNotFound}
+	us := NewBookmarkUsecase(&m)
+	name := "test"
+	_, err := us.GetBookmark(name)
+
+	if !errors.Is(err, domain.ErrNotFound) {
+		t.Fatal("ошибка NotFound не найдена")
+	}
+}
+
+func TestUpdateNotFound(t *testing.T) {
+	m := mockRepo{getErr: domain.ErrNotFound}
+	bk := domain.Bookmark{ID: 12, Type: "sale", Name: "good", Utility: 8, Url: "ksksk"}
+	us := NewBookmarkUsecase(&m)
+
+	err := us.UpdateBookmarks(bk)
+	if !errors.Is(err, domain.ErrNotFound) {
+		t.Fatal("ошибка NotFound не найдена")
+	}
+}
