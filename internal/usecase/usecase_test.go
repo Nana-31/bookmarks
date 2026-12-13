@@ -81,3 +81,14 @@ func TestUpdateNotFound(t *testing.T) {
 		t.Fatal("ошибка NotFound не найдена")
 	}
 }
+
+func TestUpdateSuccess(t *testing.T) {
+	m := mockRepo{}
+	bk := domain.Bookmark{ID: 12, Type: "sale", Name: "good", Utility: 8, Url: "ksksk"}
+	us := NewBookmarkUsecase(&m)
+
+	err := us.UpdateBookmarks(bk)
+	if err != nil {
+		t.Fatalf("ошибка при обновлении: %v", err)
+	}
+}
