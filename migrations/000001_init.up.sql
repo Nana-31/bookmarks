@@ -6,3 +6,5 @@ CREATE TABLE IF NOT EXISTS bookmarks(
     description VARCHAR(200),
     url TEXT NOT NULL
 );
+
+CREATE INDEX first_index ON bookmarks (type, utility DESC);

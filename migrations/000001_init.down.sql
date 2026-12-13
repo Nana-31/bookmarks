@@ -1,1 +1,3 @@
+DROP INDEX IF EXISTS first_index;
+
 DROP TABLE IF EXISTS bookmarks;
